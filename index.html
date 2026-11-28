@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EstudaPlay — Painel do Responsável</title>
+<style>
+  :root{
+    --roxo:#5B4CF0; --roxo2:#7B6DFF; --roxo-claro:#ECEAFF; --verde:#00A878; --verde-claro:#DDF7EE;
+    --laranja:#FF8A3D; --laranja-claro:#FFF0E3; --vermelho:#E5484D; --vermelho-claro:#FFE6E6;
+    --fundo:#F5F5FB; --card:#FFFFFF; --texto:#1C1B2E; --cinza:#6E6D85; --borda:#E3E2F0; --raio:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);font-size:15px}
+  button,input,select,textarea{font:inherit}
+  header{background:linear-gradient(120deg,#2A1F8F,var(--roxo) 55%,#8A6CFF);color:#fff;padding:18px 20px 0}
+  .top{display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.3px}
+  .logo span{opacity:.7;font-weight:500;font-size:14px;margin-left:6px}
+  .top .sp{flex:1}
+  .ghost{background:rgba(255,255,255,.15);color:#fff;border:0;padding:8px 14px;border-radius:10px;cursor:pointer}
+  nav{display:flex;gap:4px;max-width:1100px;margin:14px auto 0;overflow-x:auto}
+  nav button{background:none;border:0;color:rgba(255,255,255,.75);padding:12px 14px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;font-weight:600}
+  nav button.on{color:#fff;border-bottom-color:#fff}
+  nav .badge{background:var(--laranja);color:#fff;border-radius:20px;padding:1px 7px;font-size:12px;margin-left:4px}
+  main{max-width:1100px;margin:0 auto;padding:20px}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .card{background:var(--card);border:1px solid var(--borda);border-radius:var(--raio);padding:18px}
+  .kpi .lbl{color:var(--cinza);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  .kpi .val{font-size:30px;font-weight:800;margin-top:6px;letter-spacing:-.5px}
+  .kpi .sub{color:var(--cinza);font-size:13px;margin-top:4px}
+  h2{font-size:18px;margin:26px 0 12px}
+  h2:first-child{margin-top:0}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--roxo);color:#fff}
+  .btn:hover{background:var(--roxo2)}
+  .btn.sec{background:var(--roxo-claro);color:var(--roxo)}
+  .btn.ok{background:var(--verde)} .btn.danger{background:var(--vermelho)} .btn.warn{background:var(--laranja)}
+  .btn.sm{padding:6px 11px;font-size:13px;border-radius:9px}
+  .btn:disabled{opacity:.5;cursor:default}
+  input,select,textarea{width:100%;border:1px solid var(--borda);border-radius:10px;padding:10px 12px;background:#fff}
+  textarea{resize:vertical}
+  label{display:block;font-size:13px;font-weight:600;color:var(--cinza);margin:10px 0 4px}
+  .pill{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700}
+  .p-roxo{background:var(--roxo-claro);color:var(--roxo)} .p-verde{background:var(--verde-claro);color:var(--verde)}
+  .p-laranja{background:var(--laranja-claro);color:var(--laranja)} .p-verm{background:var(--vermelho-claro);color:var(--vermelho)}
+  .p-cinza{background:#EEE;color:#666}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .item{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .item .main{flex:1;min-width:220px}
+  .item .t{font-weight:700}
+  .item .m{color:var(--cinza);font-size:13px;margin-top:3px}
+  .subj{color:var(--verde);font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+  .muted{color:var(--cinza)}
+  .switch{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700}
+  .switch input{width:auto;transform:scale(1.4)}
+  .alert{border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:600}
+  .alert.warn{background:var(--laranja-claro);color:#9a4a10}
+  .alert.err{background:var(--vermelho-claro);color:#9c1c20}
+  .alert.ok{background:var(--verde-claro);color:#0b6b4c}
+  /* modal */
+  .back{position:fixed;inset:0;background:rgba(20,16,60,.45);display:none;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:10}
+  .back.on{display:flex}
+  .modal{background:#fff;border-radius:20px;width:100%;max-width:760px;padding:22px}
+  .modal h3{margin:0 0 6px;font-size:20px}
+  .q{border:1px solid var(--borda);border-radius:14px;padding:14px;margin-top:12px;background:#FBFBFF}
+  .q .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .opt{display:flex;gap:8px;align-items:center;margin-top:6px}
+  .opt input[type=radio]{width:auto;transform:scale(1.3)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media(max-width:600px){.two,.three{grid-template-columns:1fr}}
+  details{margin-top:8px} summary{cursor:pointer;color:var(--roxo);font-weight:600;font-size:13px}
+  .wrong{font-size:13px;margin-top:6px;padding:8px 10px;background:var(--vermelho-claro);border-radius:8px}
+  .login{max-width:380px;margin:60px auto}
+  .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-top:8px}
+  .apps label{display:flex;gap:8px;align-items:center;margin:0;padding:8px 10px;border:1px solid var(--borda);border-radius:10px;color:var(--texto);font-weight:500;background:#fff}
+  .apps input{width:auto}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1C1B2E;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;display:none;z-index:20}
+  code{background:var(--roxo-claro);padding:1px 5px;border-radius:5px;font-size:13px}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login" style="display:none">
+  <div class="card">
+    <div style="font-weight:800;font-size:24px;color:var(--roxo)">EstudaPlay</div>
+    <div class="muted">Painel do responsável</div>
+    <label>E-mail</label><input id="lEmail" type="email" autocomplete="username">
+    <label>Senha</label><input id="lPass" type="password" autocomplete="current-password">
+    <div id="lErr" class="alert err" style="display:none;margin-top:12px"></div>
+    <button class="btn" style="width:100%;margin-top:16px" id="lBtn">Entrar</button>
+  </div>
+</div>
+
+<div id="appView" style="display:none">
+  <header>
+    <div class="top">
+      <div class="logo">EstudaPlay <span>Painel do responsável</span></div>
+      <div class="sp"></div>
+      <button class="ghost" id="logout">Sair</button>
+    </div>
+    <nav id="tabs">
+      <button data-tab="inicio" class="on">Início</button>
+      <button data-tab="licoes">Lições</button>
+      <button data-tab="aprov">Aprovações <span id="badgeAprov" class="badge" style="display:none"></span></button>
+      <button data-tab="hist">Histórico</button>
+      <button data-tab="ajustes">Ajustes</button>
+    </nav>
+  </header>
+  <main>
+    <section id="tab-inicio"></section>
+    <section id="tab-licoes" style="display:none"></section>
+    <section id="tab-aprov" style="display:none"></section>
+    <section id="tab-hist" style="display:none"></section>
+    <section id="tab-ajustes" style="display:none"></section>
+  </main>
+</div>
+
+<div class="back" id="modalBack"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore, collection, doc, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc,
+  query, where, orderBy, limit, serverTimestamp, writeBatch
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig } from "./config.js";
+
+const fb = initializeApp(firebaseConfig);
+const auth = getAuth(fb);
+const db = getFirestore(fb);
+
+const DEFAULTS = { allowedStart: "07:00", allowedEnd: "21:30", dailyMaxMinutes: 120, maxBankMinutes: 240, forceLock: false, alwaysAllowed: [], pinHash: "" };
+const S = { tasks: [], settings: { ...DEFAULTS }, device: null, apps: null, subs: [], comps: [], grants: [], showAll: false };
+let unsubs = [];
+let tab = "inicio";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtMin = (sec) => { sec = Math.max(0, Math.round(sec || 0)); const m = Math.floor(sec / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}min` : `${m} min`; };
+const fmtDT = (ms) => ms ? new Date(ms).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
+const fmtDate = (iso) => { const p = (iso || "").split("-"); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso; };
+const ago = (ms) => { if (!ms) return "nunca"; const s = (Date.now() - ms) / 1000; if (s < 90) return "agora há pouco"; if (s < 3600) return `há ${Math.round(s / 60)} min`; if (s < 86400) return `há ${Math.round(s / 3600)} h`; return `há ${Math.round(s / 86400)} dias`; };
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => (t.style.display = "none"), 2600); }
+async function sha256(txt) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+
+// ------------------------------------------------------------ login
+$("lBtn").onclick = async () => {
+  $("lErr").style.display = "none";
+  try { await signInWithEmailAndPassword(auth, $("lEmail").value.trim(), $("lPass").value); }
+  catch (e) { $("lErr").textContent = "Não foi possível entrar: " + (e.code || e.message); $("lErr").style.display = "block"; }
+};
+$("lPass").addEventListener("keydown", (e) => { if (e.key === "Enter") $("lBtn").click(); });
+$("logout").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, (u) => {
+  unsubs.forEach((f) => f()); unsubs = [];
+  $("loginView").style.display = u ? "none" : "block";
+  $("appView").style.display = u ? "block" : "none";
+  if (u) startListeners();
+});
+
+function onErr(e) { console.error(e); if (e.code === "permission-denied") toast("Sem permissão: confira os e-mails nas regras do Firestore."); }
+
+function startListeners() {
+  unsubs.push(onSnapshot(collection(db, "tasks"), (s) => {
+    S.tasks = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+    render();
+  }, onErr));
+  unsubs.push(onSnapshot(doc(db, "config", "settings"), (d) => { S.settings = { ...DEFAULTS, ...(d.data() || {}) }; render(); }, onErr));
+  unsubs.push(onSnapshot(doc(db, "state", "device"), (d) => { S.device = d.data() || null; render(); }, onErr));
+  unsubs.push(onSnapshot(doc(db, "state", "apps"), (d) => { S.apps = d.data() || null; if (tab === "ajustes" && !dirtySettings) render(); }, onErr));
+  unsubs.push(onSnapshot(query(collection(db, "submissions"), where("status", "==", "pending")), (s) => {
+    S.subs = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.atMs || 0) - (a.atMs || 0));
+    render();
+  }, onErr));
+  unsubs.push(onSnapshot(query(collection(db, "completions"), orderBy("atMs", "desc"), limit(80)), (s) => {
+    S.comps = s.docs.map((d) => ({ id: d.id, ...d.data() })); render();
+  }, onErr));
+  unsubs.push(onSnapshot(query(collection(db, "grants"), orderBy("atMs", "desc"), limit(30)), (s) => {
+    S.grants = s.docs.map((d) => ({ id: d.id, ...d.data() })); render();
+  }, onErr));
+}
+
+// ------------------------------------------------------------ abas
+$("tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-tab]"); if (!b) return;
+  tab = b.dataset.tab; dirtySettings = false;
+  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll("main section").forEach((s) => (s.style.display = s.id === "tab-" + tab ? "block" : "none"));
+  render();
+});
+
+let dirtySettings = false;
+function render() {
+  const n = S.subs.length;
+  $("badgeAprov").style.display = n ? "inline" : "none"; $("badgeAprov").textContent = n;
+  if (tab === "inicio") renderInicio();
+  if (tab === "licoes") renderLicoes();
+  if (tab === "aprov") renderAprov();
+  if (tab === "hist") renderHist();
+  if (tab === "ajustes" && !dirtySettings) renderAjustes();
+}
+
+// ------------------------------------------------------------ ações comuns
+async function grant(minutes, reason) {
+  minutes = parseInt(minutes, 10); if (!minutes) return;
+  await addDoc(collection(db, "grants"), { minutes, reason: reason || (minutes > 0 ? "Presente do responsável" : "Ajuste do responsável"), applied: false, atMs: Date.now(), at: serverTimestamp() });
+  toast(`${minutes > 0 ? "+" : ""}${minutes} min enviados para o celular`);
+}
+async function saveSettings(patch) { await setDoc(doc(db, "config", "settings"), patch, { merge: true }); }
+
+// ------------------------------------------------------------ INÍCIO
+function renderInicio() {
+  const d = S.device, st = S.settings;
+  const online = d && Date.now() - (d.lastSeenMs || 0) < 3 * 60 * 1000;
+  let situ = "—", situPill = "p-cinza";
+  if (d) {
+    if (d.parentMode) { situ = "Modo livre"; situPill = "p-laranja"; }
+    else if (d.sessionActive) { situ = "Usando o tempo"; situPill = "p-verde"; }
+    else { situ = "Bloqueado"; situPill = "p-roxo"; }
+  }
+  const pend = S.subs.length;
+  const ativas = S.tasks.filter((t) => t.active).length;
+  const ult = S.comps.slice(0, 5);
+  $("tab-inicio").innerHTML = `
+    ${!d ? `<div class="alert warn">O celular ainda não se conectou. Instale o app e faça login com a conta do filho.</div>` : ""}
+    ${d && !d.isOwner ? `<div class="alert err">O app está instalado, mas o <b>modo administrador</b> não está ativo: o bloqueio não funciona. Veja o passo 4 do guia.</div>` : ""}
+    ${st.forceLock ? `<div class="alert err">Bloqueio total ligado: ele não consegue usar o tempo até você desligar.</div>` : ""}
+    <div class="grid">
+      <div class="card kpi"><div class="lbl">Saldo guardado</div><div class="val">${d ? fmtMin(d.balanceSec) : "—"}</div><div class="sub">máximo ${st.maxBankMinutes} min</div></div>
+      <div class="card kpi"><div class="lbl">Situação</div><div class="val" style="font-size:22px"><span class="pill ${situPill}" style="font-size:16px">${situ}</span></div>
+        <div class="sub">${d ? (online ? "Conectado " : "Último sinal ") + ago(d.lastSeenMs) : ""}${d && d.sessionActive ? " • restam " + fmtMin(d.remainingSec) : ""}</div></div>
+      <div class="card kpi"><div class="lbl">Usado hoje</div><div class="val">${d ? fmtMin(d.usedTodaySec) : "—"}</div><div class="sub">limite ${st.dailyMaxMinutes > 0 ? st.dailyMaxMinutes + " min/dia" : "sem limite"} • ${esc(st.allowedStart)}–${esc(st.allowedEnd)}</div></div>
+      <div class="card kpi"><div class="lbl">Lições</div><div class="val">${ativas}</div><div class="sub">ativas • ${pend} aguardando aprovação</div></div>
+    </div>
+
+    <h2>Dar ou tirar tempo</h2>
+    <div class="card">
+      <div class="row">
+        <button class="btn ok" data-g="15">+15 min</button>
+        <button class="btn ok" data-g="30">+30 min</button>
+        <button class="btn ok" data-g="60">+1 hora</button>
+        <button class="btn danger" data-g="-15">−15 min</button>
+        <button class="btn danger" data-g="-30">−30 min</button>
+      </div>
+      <div class="two" style="margin-top:8px">
+        <div><label>Minutos (use negativo para tirar)</label><input id="gMin" type="number" placeholder="ex.: 20"></div>
+        <div><label>Motivo (aparece no celular)</label><input id="gReason" placeholder="ex.: Ajudou a lavar a louça"></div>
+      </div>
+      <button class="btn sec" style="margin-top:10px" id="gSend">Enviar</button>
+    </div>
+
+    <h2>Bloqueio total</h2>
+    <div class="card">
+      <label class="switch" style="color:var(--texto);margin:0"><input type="checkbox" id="force" ${st.forceLock ? "checked" : ""}> Bloquear o celular agora (mesmo com saldo)</label>
+      <div class="muted" style="margin-top:6px;font-size:13px">Use em horário de escola, castigo ou na hora de dormir. O saldo continua guardado.</div>
+    </div>
+
+    <h2>Últimas lições feitas</h2>
+    <div class="list">${ult.length ? ult.map(compItem).join("") : `<div class="muted">Nenhuma ainda.</div>`}</div>
+  `;
+  $("tab-inicio").querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => grant(b.dataset.g)));
+  $("gSend").onclick = () => { grant($("gMin").value, $("gReason").value.trim()); $("gMin").value = ""; $("gReason").value = ""; };
+  $("force").onchange = (e) => saveSettings({ forceLock: e.target.checked }).then(() => toast(e.target.checked ? "Celular bloqueado" : "Bloqueio total desligado"));
+}
+
+function compItem(c) {
+  const pill = c.passed ? "p-verde" : "p-laranja";
+  const wrong = (c.wrong || []);
+  return `<div class="item"><div class="main">
+      <div class="subj">${esc(c.subject)}</div>
+      <div class="t">${esc(c.title)}</div>
+      <div class="m">${fmtDT(c.atMs)} • ${c.correct}/${c.total} acertos • tentativa ${c.attempt || 1}${c.minutes ? ` • ganhou ${c.minutes} min` : ""}</div>
+      ${wrong.length ? `<details><summary>Ver os ${wrong.length} erros</summary>${wrong.map((w) => `<div class="wrong"><b>${esc(w.q)}</b><br>Respondeu: ${esc(w.given)}<br>Certo: ${esc(w.expected)}</div>`).join("")}</details>` : ""}
+    </div><span class="pill ${pill}">${c.score}%</span></div>`;
+}
+
+// ------------------------------------------------------------ LIÇÕES
+function renderLicoes() {
+  const list = S.showAll ? S.tasks : S.tasks.filter((t) => t.active);
+  $("tab-licoes").innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="btn" id="newTask">+ Nova lição</button>
+        <button class="btn sec" id="importBtn">Importar do Claude (JSON)</button>
+      </div>
+      <label class="switch" style="margin:0;font-weight:600;color:var(--cinza)"><input type="checkbox" id="showAll" ${S.showAll ? "checked" : ""}> Mostrar desativadas</label>
+    </div>
+    <div class="list" style="margin-top:14px">
+      ${list.length ? list.map(taskItem).join("") : `<div class="card muted">Nenhuma lição ${S.showAll ? "" : "ativa"}. Crie uma ou importe do Claude.</div>`}
+    </div>`;
+  $("newTask").onclick = () => openEditor(null);
+  $("importBtn").onclick = openImport;
+  $("showAll").onchange = (e) => { S.showAll = e.target.checked; render(); };
+  $("tab-licoes").querySelectorAll("[data-act]").forEach((b) => (b.onclick = () => taskAction(b.dataset.act, b.dataset.id)));
+}
+
+function taskItem(t) {
+  const qn = (t.questions || []).length;
+  const tipo = t.type === "manual" ? `<span class="pill p-laranja">Com aprovação</span>` : `<span class="pill p-roxo">${qn} questões</span>`;
+  return `<div class="item" style="${t.active ? "" : "opacity:.6"}"><div class="main">
+      <div class="subj">${esc(t.subject)}</div>
+      <div class="t">${esc(t.title)}</div>
+      <div class="m">${tipo} <span class="pill p-verde">+${t.rewardMinutes} min</span>
+        ${t.type !== "manual" ? `<span class="pill p-cinza">mín. ${t.minScore}%</span>` : ""}
+        ${t.repeat === "daily" ? `<span class="pill p-cinza">todo dia</span>` : ""}
+        ${t.dueDate ? `<span class="pill p-verm">prova ${fmtDate(t.dueDate)}</span>` : ""}</div>
+    </div>
+    <div class="row">
+      <button class="btn sm sec" data-act="toggle" data-id="${t.id}">${t.active ? "Desativar" : "Ativar"}</button>
+      <button class="btn sm sec" data-act="edit" data-id="${t.id}">Editar</button>
+      <button class="btn sm sec" data-act="dup" data-id="${t.id}">Duplicar</button>
+      <button class="btn sm danger" data-act="del" data-id="${t.id}">Excluir</button>
+    </div></div>`;
+}
+
+async function taskAction(act, id) {
+  const t = S.tasks.find((x) => x.id === id); if (!t) return;
+  if (act === "toggle") await updateDoc(doc(db, "tasks", id), { active: !t.active });
+  if (act === "edit") openEditor(t);
+  if (act === "dup") { const { id: _, ...rest } = t; await addDoc(collection(db, "tasks"), { ...rest, title: t.title + " (cópia)", createdAtMs: Date.now() }); toast("Lição duplicada"); }
+  if (act === "del" && confirm(`Excluir a lição "${t.title}"?`)) { await deleteDoc(doc(db, "tasks", id)); toast("Lição excluída"); }
+}
+
+// ---------- editor
+let draft = null;
+const blankQ = (type = "choice") => type === "choice" ? { type, text: "", options: ["", "", "", ""], answer: 0, explanation: "" } : { type, text: "", accepted: [""], explanation: "" };
+
+function openEditor(t) {
+  draft = t ? JSON.parse(JSON.stringify(t)) : { title: "", subject: "", description: "", type: "quiz", rewardMinutes: 20, minScore: 70, repeat: "none", dueDate: "", active: true, questions: [blankQ()] };
+  draft.questions = draft.questions || [];
+  renderEditor(); $("modalBack").classList.add("on");
+}
+function closeModal() { $("modalBack").classList.remove("on"); draft = null; }
+
+function renderEditor() {
+  const d = draft;
+  const qs = d.questions.map((q, i) => `
+    <div class="q">
+      <div class="head"><b>Questão ${i + 1}</b>
+        <div class="row">
+          <select data-qtype="${i}" style="width:auto">
+            <option value="choice" ${q.type === "choice" ? "selected" : ""}>Múltipla escolha</option>
+            <option value="text" ${q.type === "text" ? "selected" : ""}>Resposta digitada</option>
+          </select>
+          <button class="btn sm danger" data-qdel="${i}">Remover</button>
+        </div></div>
+      <label>Pergunta</label><textarea rows="2" data-p="q.${i}.text">${esc(q.text)}</textarea>
+      ${q.type === "choice" ? `
+        <label>Alternativas (marque a correta)</label>
+        ${(q.options || []).map((o, j) => `<div class="opt"><input type="radio" name="ans${i}" data-ans="${i}" value="${j}" ${q.answer === j ? "checked" : ""}><input data-p="q.${i}.options.${j}" value="${esc(o)}" placeholder="Alternativa ${String.fromCharCode(65 + j)}"></div>`).join("")}
+      ` : `
+        <label>Respostas aceitas (uma por linha; acentos e maiúsculas são ignorados)</label>
+        <textarea rows="2" data-accepted="${i}" placeholder="ex.:&#10;3/4&#10;0,75">${esc((q.accepted || []).join("\n"))}</textarea>
+      `}
+      <label>Explicação (aparece depois que ele responde)</label><textarea rows="2" data-p="q.${i}.explanation">${esc(q.explanation)}</textarea>
+    </div>`).join("");
+
+  $("modal").innerHTML = `
+    <h3>${d.id ? "Editar lição" : "Nova lição"}</h3>
+    <div class="two">
+      <div><label>Título</label><input data-p="title" value="${esc(d.title)}" placeholder="ex.: Frações — revisão para a prova"></div>
+      <div><label>Matéria</label><input data-p="subject" value="${esc(d.subject)}" placeholder="ex.: Matemática"></div>
+    </div>
+    <label>Descrição / instruções</label><textarea rows="2" data-p="description">${esc(d.description)}</textarea>
+    <div class="three">
+      <div><label>Tipo</label><select data-p="type">
+        <option value="quiz" ${d.type !== "manual" ? "selected" : ""}>Questões (correção automática)</option>
+        <option value="manual" ${d.type === "manual" ? "selected" : ""}>Atividade com minha aprovação</option></select></div>
+      <div><label>Recompensa (minutos)</label><input type="number" min="1" data-p="rewardMinutes" data-num value="${d.rewardMinutes}"></div>
+      <div><label>Nota mínima (%)</label><input type="number" min="0" max="100" data-p="minScore" data-num value="${d.minScore}" ${d.type === "manual" ? "disabled" : ""}></div>
+    </div>
+    <div class="two">
+      <div><label>Repetição</label><select data-p="repeat">
+        <option value="none" ${d.repeat !== "daily" ? "selected" : ""}>Uma vez</option>
+        <option value="daily" ${d.repeat === "daily" ? "selected" : ""}>Todo dia (ganha tempo 1x por dia)</option></select></div>
+      <div><label>Data da prova (opcional)</label><input type="date" data-p="dueDate" value="${esc(d.dueDate)}"></div>
+    </div>
+    ${d.type === "manual" ? `<div class="alert warn" style="margin-top:14px">Ele faz a atividade, escreve o que fez e você aprova na aba Aprovações.</div>` : `
+      ${qs}
+      <div class="row" style="margin-top:12px">
+        <button class="btn sm sec" data-qadd="choice">+ Múltipla escolha</button>
+        <button class="btn sm sec" data-qadd="text">+ Resposta digitada</button>
+      </div>`}
+    <div id="edErr" class="alert err" style="display:none;margin-top:14px"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:18px">
+      <button class="btn sec" id="edCancel">Cancelar</button>
+      <button class="btn" id="edSave">Salvar lição</button>
+    </div>`;
+
+  const m = $("modal");
+  m.querySelectorAll("[data-p]").forEach((el) => el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => {
+    setPath(draft, el.dataset.p, el.hasAttribute("data-num") ? parseInt(el.value, 10) || 0 : el.value);
+    if (el.dataset.p === "type") renderEditor();
+  }));
+  m.querySelectorAll("[data-ans]").forEach((el) => (el.onchange = () => (draft.questions[+el.dataset.ans].answer = +el.value)));
+  m.querySelectorAll("[data-accepted]").forEach((el) => (el.oninput = () => (draft.questions[+el.dataset.accepted].accepted = el.value.split("\n").map((s) => s.trim()).filter(Boolean))));
+  m.querySelectorAll("[data-qtype]").forEach((el) => (el.onchange = () => { const i = +el.dataset.qtype; const old = draft.questions[i]; draft.questions[i] = { ...blankQ(el.value), text: old.text, explanation: old.explanation }; renderEditor(); }));
+  m.querySelectorAll("[data-qdel]").forEach((el) => (el.onclick = () => { draft.questions.splice(+el.dataset.qdel, 1); renderEditor(); }));
+  m.querySelectorAll("[data-qadd]").forEach((el) => (el.onclick = () => { draft.questions.push(blankQ(el.dataset.qadd)); renderEditor(); }));
+  $("edCancel").onclick = closeModal;
+  $("edSave").onclick = saveDraft;
+}
+
+function setPath(obj, path, val) {
+  const k = path.split(".").map((p) => (p === "q" ? "questions" : p));
+  let o = obj; for (let i = 0; i < k.length - 1; i++) o = o[k[i]];
+  o[k[k.length - 1]] = val;
+}
+
+/** Valida e normaliza uma lição (usado no editor e na importação). Retorna {task, errors}. */
+function normalizeTask(t) {
+  const errors = [];
+  const letters = { a: 0, b: 1, c: 2, d: 3, e: 4, f: 5 };
+  const type = t.type === "manual" ? "manual" : "quiz";
+  const out = {
+    title: String(t.title || "").trim(),
+    subject: String(t.subject || "").trim(),
+    description: String(t.description || "").trim(),
+    type,
+    rewardMinutes: Math.max(1, parseInt(t.rewardMinutes ?? 20, 10) || 20),
+    minScore: Math.min(100, Math.max(0, parseInt(t.minScore ?? 70, 10) || 0)),
+    repeat: t.repeat === "daily" ? "daily" : "none",
+    dueDate: /^\d{4}-\d{2}-\d{2}$/.test(t.dueDate || "") ? t.dueDate : "",
+    active: t.active !== false,
+    questions: [],
+  };
+  if (!out.title) errors.push("Falta o título.");
+  if (type === "quiz") {
+    (t.questions || []).forEach((q, i) => {
+      const n = i + 1;
+      const text = String(q.text || q.question || "").trim();
+      const explanation = String(q.explanation || "").trim();
+      const rawOpts = (q.options || []).map((o) => String(o).trim());
+      const options = rawOpts.filter((o) => o !== "");
+      const qtype = q.type === "text" || (!options.length && (q.accepted || typeof q.answer === "string")) ? "text" : "choice";
+      if (!text) { errors.push(`Questão ${n}: falta a pergunta.`); return; }
+      if (qtype === "choice") {
+        let ans = q.answer ?? q.correct;
+        if (typeof ans === "string") ans = /^[a-fA-F]$/.test(ans.trim()) ? letters[ans.trim().toLowerCase()] : rawOpts.indexOf(ans.trim());
+        ans = parseInt(ans, 10);
+        // ajusta o índice se houver alternativas em branco antes da correta
+        if (ans >= 0 && ans < rawOpts.length) ans = rawOpts[ans] === "" ? -1 : rawOpts.slice(0, ans).filter((o) => o !== "").length;
+        if (options.length < 2) { errors.push(`Questão ${n}: precisa de pelo menos 2 alternativas.`); return; }
+        if (!(ans >= 0 && ans < options.length)) { errors.push(`Questão ${n}: marque a alternativa correta.`); return; }
+        out.questions.push({ type: "choice", text, options, answer: ans, explanation });
+      } else {
+        let acc = q.accepted ?? q.answer ?? [];
+        if (!Array.isArray(acc)) acc = [acc];
+        acc = acc.map((a) => String(a).trim()).filter(Boolean);
+        if (!acc.length) { errors.push(`Questão ${n}: informe ao menos uma resposta aceita.`); return; }
+        out.questions.push({ type: "text", text, accepted: acc, explanation });
+      }
+    });
+    if (!out.questions.length) errors.push("A lição precisa de pelo menos 1 questão válida.");
+  }
+  return { task: out, errors };
+}
+
+async function saveDraft() {
+  const { task, errors } = normalizeTask(draft);
+  if (errors.length) { $("edErr").innerHTML = errors.map(esc).join("<br>"); $("edErr").style.display = "block"; return; }
+  if (draft.id) await setDoc(doc(db, "tasks", draft.id), { ...task, createdAtMs: draft.createdAtMs || Date.now() });
+  else await addDoc(collection(db, "tasks"), { ...task, createdAtMs: Date.now() });
+  closeModal(); toast("Lição salva — já aparece no celular");
+}
+
+// ---------- importação
+const PROMPT = `Você vai criar exercícios para o meu filho de 11 anos estudar para a prova.
+
+CONTEÚDO DA PROVA (matéria, temas, páginas do livro):
+[COLE AQUI O CONTEÚDO OU ANEXE A FOTO DO CADERNO/LIVRO]
+
+Crie uma lição por tema. Regras:
+- 8 a 12 questões por lição, em linguagem simples para um aluno de 11 anos
+- Misture múltipla escolha (4 alternativas, só uma certa) e resposta digitada curta (número ou 1 a 3 palavras)
+- Cada questão com uma explicação curta e didática do porquê da resposta
+- Não use "todas as anteriores" nem "nenhuma das anteriores" (as alternativas são embaralhadas)
+- Em "answer" use o índice da alternativa correta (0 = primeira)
+- Em "accepted" liste as formas aceitas da resposta digitada (ex.: "3/4", "0,75")
+- Responda SOMENTE com o JSON, sem texto antes ou depois
+
+Formato:
+{"tasks":[{"title":"Frações — revisão","subject":"Matemática","description":"Revisão para a prova","rewardMinutes":20,"minScore":70,"dueDate":"AAAA-MM-DD","questions":[
+ {"type":"choice","text":"Quanto é 1/2 + 1/4?","options":["3/4","2/6","1/6","2/4"],"answer":0,"explanation":"1/2 = 2/4. Então 2/4 + 1/4 = 3/4."},
+ {"type":"text","text":"Escreva 0,5 em forma de fração simplificada.","accepted":["1/2"],"explanation":"0,5 é metade, ou seja, 1/2."}
+]}]}`;
+
+function openImport() {
+  $("modal").innerHTML = `
+    <h3>Importar lições do Claude</h3>
+    <div class="muted">1) Copie o modelo de pedido, cole no Claude junto com o conteúdo da prova. 2) Cole aqui o JSON que ele devolver.</div>
+    <div class="row" style="margin-top:12px"><button class="btn sm sec" id="copyPrompt">Copiar modelo de pedido</button></div>
+    <label>JSON das lições</label>
+    <textarea id="impTxt" rows="12" placeholder='{"tasks":[ ... ]}'></textarea>
+    <div class="two">
+      <div><label>Data da prova (aplica em todas, opcional)</label><input type="date" id="impDue"></div>
+      <div><label>Recompensa (minutos, opcional — substitui)</label><input type="number" id="impMin" placeholder="mantém o do JSON"></div>
+    </div>
+    <div id="impMsg" style="margin-top:14px"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn sec" id="impCancel">Cancelar</button>
+      <button class="btn sec" id="impCheck">Conferir</button>
+      <button class="btn" id="impSave" disabled>Salvar lições</button>
+    </div>`;
+  $("modalBack").classList.add("on");
+  let parsed = [];
+  $("copyPrompt").onclick = async () => { try { await navigator.clipboard.writeText(PROMPT); toast("Modelo copiado — cole no Claude"); } catch { $("impTxt").value = PROMPT; toast("Copie o texto da caixa"); } };
+  $("impCancel").onclick = closeModal;
+  const check = () => {
+    parsed = []; $("impSave").disabled = true;
+    let raw = $("impTxt").value.trim().replace(/^```(json)?/i, "").replace(/```$/, "").trim();
+    let data;
+    try { data = JSON.parse(raw); } catch (e) { $("impMsg").innerHTML = `<div class="alert err">JSON inválido: ${esc(e.message)}</div>`; return; }
+    const arr = Array.isArray(data) ? data : Array.isArray(data.tasks) ? data.tasks : [data];
+    const due = $("impDue").value, min = parseInt($("impMin").value, 10);
+    const res = arr.map((t) => normalizeTask({ ...t, ...(due ? { dueDate: due } : {}), ...(min > 0 ? { rewardMinutes: min } : {}) }));
+    const bad = res.filter((r) => r.errors.length);
+    parsed = res.filter((r) => !r.errors.length).map((r) => r.task);
+    $("impMsg").innerHTML =
+      (parsed.length ? `<div class="alert ok">${parsed.length} lição(ões) prontas: ${parsed.map((t) => `<br>• ${esc(t.title)} (${t.questions.length} questões, +${t.rewardMinutes} min)`).join("")}</div>` : "") +
+      (bad.length ? `<div class="alert err">${bad.map((r) => `<b>${esc(r.task.title || "Sem título")}</b>: ${r.errors.map(esc).join(" ")}`).join("<br>")}</div>` : "");
+    $("impSave").disabled = !parsed.length;
+  };
+  $("impCheck").onclick = check;
+  $("impSave").onclick = async () => {
+    const b = writeBatch(db); const now = Date.now();
+    parsed.forEach((t, i) => b.set(doc(collection(db, "tasks")), { ...t, createdAtMs: now - i }));
+    await b.commit(); closeModal(); toast(`${parsed.length} lição(ões) enviadas para o celular`);
+  };
+}
+
+$("modalBack").addEventListener("click", (e) => { if (e.target === $("modalBack")) closeModal(); });
+
+// ------------------------------------------------------------ APROVAÇÕES
+function renderAprov() {
+  $("tab-aprov").innerHTML = `
+    <h2>Aguardando sua aprovação</h2>
+    <div class="list">${S.subs.length ? S.subs.map((s) => `
+      <div class="item"><div class="main">
+        <div class="subj">${esc(s.subject)}</div><div class="t">${esc(s.title)}</div>
+        <div class="m">${fmtDT(s.atMs)} • vale +${s.minutes} min</div>
+        <div style="margin-top:8px;padding:10px;background:var(--roxo-claro);border-radius:10px">“${esc(s.note)}”</div>
+      </div>
+      <div class="row">
+        <button class="btn ok" data-ok="${s.id}">Aprovar</button>
+        <button class="btn danger" data-no="${s.id}">Pedir para refazer</button>
+      </div></div>`).join("") : `<div class="card muted">Nada pendente.</div>`}</div>`;
+  $("tab-aprov").querySelectorAll("[data-ok]").forEach((b) => (b.onclick = async () => {
+    const s = S.subs.find((x) => x.id === b.dataset.ok); if (!s) return;
+    const batch = writeBatch(db);
+    batch.update(doc(db, "submissions", s.id), { status: "approved", decidedAtMs: Date.now() });
+    batch.set(doc(collection(db, "grants")), { minutes: s.minutes, reason: "Aprovado: " + s.title, applied: false, atMs: Date.now(), at: serverTimestamp() });
+    await batch.commit(); toast(`Aprovado! +${s.minutes} min`);
+  }));
+  $("tab-aprov").querySelectorAll("[data-no]").forEach((b) => (b.onclick = async () => {
+    await updateDoc(doc(db, "submissions", b.dataset.no), { status: "rejected", decidedAtMs: Date.now() }); toast("Pedido para refazer enviado");
+  }));
+}
+
+// ------------------------------------------------------------ HISTÓRICO
+function renderHist() {
+  $("tab-hist").innerHTML = `
+    <h2>Lições feitas</h2>
+    <div class="list">${S.comps.length ? S.comps.map(compItem).join("") : `<div class="card muted">Nenhuma ainda.</div>`}</div>
+    <h2>Tempo dado/retirado por você</h2>
+    <div class="list">${S.grants.length ? S.grants.map((g) => `
+      <div class="item"><div class="main"><div class="t">${g.minutes > 0 ? "+" : ""}${g.minutes} min</div>
+      <div class="m">${fmtDT(g.atMs)} • ${esc(g.reason)}</div></div>
+      <span class="pill ${g.applied ? "p-verde" : "p-laranja"}">${g.applied ? "Aplicado" : "Aguardando celular"}</span></div>`).join("") : `<div class="card muted">Nenhum ajuste.</div>`}</div>`;
+}
+
+// ------------------------------------------------------------ AJUSTES
+function renderAjustes() {
+  const st = S.settings;
+  const allowed = new Set(st.alwaysAllowed || []);
+  const essential = new Set((S.apps && S.apps.essential) || []);
+  const apps = (S.apps && S.apps.apps) || [];
+  $("tab-ajustes").innerHTML = `
+    <h2>Horários e limites</h2>
+    <div class="card">
+      <div class="two">
+        <div><label>Pode usar a partir de</label><input type="time" id="sStart" value="${esc(st.allowedStart)}"></div>
+        <div><label>Pode usar até</label><input type="time" id="sEnd" value="${esc(st.allowedEnd)}"></div>
+      </div>
+      <div class="two">
+        <div><label>Limite de uso por dia (minutos, 0 = sem limite)</label><input type="number" min="0" id="sDaily" value="${st.dailyMaxMinutes}"></div>
+        <div><label>Máximo de tempo guardado (minutos, 0 = sem limite)</label><input type="number" min="0" id="sBank" value="${st.maxBankMinutes}"></div>
+      </div>
+      <label>Novo PIN do responsável (deixe vazio para manter)</label><input type="password" inputmode="numeric" id="sPin" placeholder="mín. 4 números">
+      <div class="muted" style="font-size:13px;margin-top:6px">O PIN abre a área do responsável no celular. ${st.pinHash ? "Já existe um PIN definido pelo painel." : "Hoje vale o PIN criado no celular."}</div>
+    </div>
+
+    <h2>Apps sempre liberados</h2>
+    <div class="card">
+      <div class="muted" style="font-size:13px">Esses apps funcionam mesmo com o celular bloqueado (ex.: WhatsApp para falar com você, apps da escola). Telefone, contatos, relógio, calculadora e configurações já são sempre liberados.</div>
+      ${apps.length ? `<div class="apps">${apps.map((a) => essential.has(a.pkg)
+        ? `<label style="opacity:.6"><input type="checkbox" checked disabled> ${esc(a.label)}</label>`
+        : `<label title="${esc(a.pkg)}"><input type="checkbox" data-pkg="${esc(a.pkg)}" ${allowed.has(a.pkg) ? "checked" : ""}> ${esc(a.label)}</label>`).join("")}</div>
+        <div class="muted" style="font-size:12px;margin-top:8px">Lista enviada pelo celular ${ago(S.apps.atMs)}. Para atualizar: área do responsável no celular → “Enviar lista de apps”.</div>`
+        : `<div class="alert warn" style="margin-top:10px">A lista de apps aparece aqui quando o celular conectar.</div>`}
+    </div>
+    <div class="row" style="margin-top:16px"><button class="btn" id="sSave">Salvar ajustes</button></div>`;
+  const sec = $("tab-ajustes");
+  sec.querySelectorAll("input").forEach((el) => el.addEventListener("input", () => (dirtySettings = true)));
+  sec.querySelectorAll("input[type=checkbox]").forEach((el) => el.addEventListener("change", () => (dirtySettings = true)));
+  $("sSave").onclick = async () => {
+    const patch = {
+      allowedStart: $("sStart").value || DEFAULTS.allowedStart,
+      allowedEnd: $("sEnd").value || DEFAULTS.allowedEnd,
+      dailyMaxMinutes: Math.max(0, parseInt($("sDaily").value, 10) || 0),
+      maxBankMinutes: Math.max(0, parseInt($("sBank").value, 10) || 0),
+      alwaysAllowed: [...sec.querySelectorAll("input[data-pkg]:checked")].map((x) => x.dataset.pkg),
+    };
+    const pin = $("sPin").value.trim();
+    if (pin) { if (!/^\d{4,}$/.test(pin)) { toast("O PIN precisa ter ao menos 4 números"); return; } patch.pinHash = await sha256(pin); }
+    await saveSettings(patch); dirtySettings = false; toast("Ajustes salvos"); render();
+  };
+}
+</script>
+</body>
+</html>
