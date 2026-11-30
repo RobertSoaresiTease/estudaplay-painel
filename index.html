@@ -228,7 +228,8 @@ function renderInicio() {
   const ult = S.comps.slice(0, 5);
   $("tab-inicio").innerHTML = `
     ${!d ? `<div class="alert warn">O celular ainda não se conectou. Instale o app e faça login com a conta do filho.</div>` : ""}
-    ${d && !d.isOwner ? `<div class="alert err">O app está instalado, mas o <b>modo administrador</b> não está ativo: o bloqueio não funciona. Veja o passo 4 do guia.</div>` : ""}
+    ${d && !d.isOwner && !d.accessibilityOn ? `<div class="alert err">O app está instalado, mas a <b>Acessibilidade do EstudaPlay</b> está desligada: o bloqueio não funciona. Abra o app no celular e siga o cartão "Configure a proteção".</div>` : ""}
+    ${d && !d.isOwner && d.accessibilityOn && !d.adminActive ? `<div class="alert warn">Falta ativar a <b>proteção contra desinstalação</b> (passo 4 do cartão no app).</div>` : ""}
     ${st.forceLock ? `<div class="alert err">Bloqueio total ligado: ele não consegue usar o tempo até você desligar.</div>` : ""}
     <div class="grid">
       <div class="card kpi"><div class="lbl">Saldo guardado</div><div class="val">${d ? fmtMin(d.balanceSec) : "—"}</div><div class="sub">máximo ${st.maxBankMinutes} min</div></div>
